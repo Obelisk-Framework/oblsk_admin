@@ -234,7 +234,7 @@ const deleteTypeItem = () => {
 const addStock = () => {
   Obelisk.emit('admin:client:gasstation-stock-add', {
     stationId: selectedItem.value.id,
-    fuelTypeId: Number(stockDraft.value.fuelTypeId),
+    fuelTypeId: stockDraft.value.fuelTypeId,
     pricePerLiter: Number(stockDraft.value.pricePerLiter),
     currentLiters: Number(stockDraft.value.currentLiters),
     maxLiters: Number(stockDraft.value.maxLiters),
@@ -268,7 +268,7 @@ const linkOwner = () => {
   Obelisk.emit('admin:client:safe-owners-link', {
     safeId: selectedItem.value.id,
     ownerType: linkOwnerType.value,
-    ownerId: Number(linkOwnerId.value),
+    ownerId: linkOwnerId.value,
   })
   linkOwnerType.value = ''
   linkOwnerId.value = ''

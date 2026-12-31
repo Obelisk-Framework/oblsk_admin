@@ -33,7 +33,7 @@ if (registry) {
 
 const openDraft = (kind) => { draft.value = { kind, accountId: '', reason: '', durationHours: '' } }
 const submitDraft = () => {
-  const accountId = Number(draft.value.accountId)
+  const accountId = draft.value.accountId
   const reason = draft.value.reason || 'No reason given'
   if (draft.value.kind === 'ban') {
     Obelisk.emit('admin:client:moderation-ban', { accountId, reason, durationHours: draft.value.durationHours ? Number(draft.value.durationHours) : null })
@@ -89,7 +89,7 @@ const unban = (banId) => Obelisk.emit('admin:client:moderation-unban', { banId }
 
     <div v-if="draft" class="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-3 col-span-2">
       <div class="text-[13px] font-medium capitalize">{{ draft.kind }} account</div>
-      <input v-model="draft.accountId" placeholder="Account ID" type="number" class="w-full h-9 px-3 rounded-lg bg-black/40 border border-white/12 ob-mono text-[11.5px] outline-none" />
+      <input v-model="draft.accountId" placeholder="Account ID" type="text" class="w-full h-9 px-3 rounded-lg bg-black/40 border border-white/12 ob-mono text-[11.5px] outline-none" />
       <input v-model="draft.reason" placeholder="Reason" class="w-full h-9 px-3 rounded-lg bg-black/40 border border-white/12 text-[11.5px] outline-none" />
       <input v-if="draft.kind === 'ban'" v-model="draft.durationHours" placeholder="Duration in hours (blank = permanent)" type="number" class="w-full h-9 px-3 rounded-lg bg-black/40 border border-white/12 ob-mono text-[11.5px] outline-none" />
       <div class="flex gap-2">
