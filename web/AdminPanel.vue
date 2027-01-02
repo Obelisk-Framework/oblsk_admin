@@ -24,6 +24,8 @@ const TABS = [
 ]
 
 const activeTab = ref('organisations')
+const syncPending = ref(false)
+const syncStatus = ref('')
 
 // This is a routed page ('/Admin'), not a global element, so router.push
 // to the same path won't remount the component and re-run onMounted — the
@@ -48,6 +50,19 @@ function close() {
 function onPanelOpen() { open.value = true }
 function onPanelClose() { open.value = false }
 
+function refreshServerData() {
+  syncPending.value = true
+  syncStatus.value = 'Refreshing server data…'
+  Obelisk.emit('admin:client:sync-refresh', {})
+}
+
+function onSyncReply(result = {}) {
+  syncPending.value = false
+  syncStatus.value = result.ok === true
+    ? 'Server data refreshed.'
+    : (result.message || 'Refresh failed. Existing server state was kept.')
+}
+
 // core's global ESC watcher only closes global elements (WebView.closeAll()),
 // never routed pages - so this panel needs its own Escape handling, same as
 // Shop.vue/Garage.vue do for theirs.
@@ -58,12 +73,14 @@ function onKeydown(e) {
 onMounted(() => {
   Obelisk.on('admin:client:panel-open', onPanelOpen)
   Obelisk.on('admin:client:panel-close', onPanelClose)
+  Obelisk.on('admin:client:sync-reply', onSyncReply)
   window.addEventListener('keydown', onKeydown)
 })
 
 onBeforeUnmount(() => {
   Obelisk.off('admin:client:panel-open', onPanelOpen)
   Obelisk.off('admin:client:panel-close', onPanelClose)
+  Obelisk.off('admin:client:sync-reply', onSyncReply)
   window.removeEventListener('keydown', onKeydown)
 })
 </script>
@@ -73,7 +90,13 @@ onBeforeUnmount(() => {
     <div class="flex-1 rounded-2xl border border-white/12 bg-[#0d1012] shadow-2xl overflow-hidden flex flex-col">
       <div class="h-14 px-5 flex items-center justify-between border-b border-white/8 shrink-0">
         <div class="text-[14px] font-semibold">Staff Panel</div>
-        <button @click="close" class="h-8 px-3 rounded-lg border border-white/12 text-[11.5px] hover:bg-white/8">Close</button>
+        <div class="flex items-center gap-2">
+          <span v-if="syncStatus" class="text-[11px] text-white/55" role="status" aria-live="polite">{{ syncStatus }}</span>
+          <button :disabled="syncPending" @click="refreshServerData" class="h-8 px-3 rounded-lg border border-white/12 text-[11.5px] hover:bg-white/8 disabled:opacity-50">
+            {{ syncPending ? 'Refreshing…' : 'Sync server data' }}
+          </button>
+          <button @click="close" class="h-8 px-3 rounded-lg border border-white/12 text-[11.5px] hover:bg-white/8">Close</button>
+        </div>
       </div>
 
       <div class="h-11 px-5 flex items-center gap-1 border-b border-white/8 shrink-0 overflow-x-auto">
