@@ -64,6 +64,7 @@ end)
 -- as ORG_RELAYS above: every admin:client:<tab>-<verb> NUI event forwards
 -- verbatim to the matching admin:server:<tab>-<verb> handler.
 local TAB_RELAYS = {
+    'sync-refresh',
     'players-list', 'players-teleport-to-player', 'players-bring-player', 'players-kick', 'players-spectate',
     'moderation-list', 'moderation-ban', 'moderation-unban', 'moderation-warn', 'moderation-kick',
     'vehicles-list', 'vehicles-delete', 'vehicles-teleport-to-admin',
@@ -91,6 +92,7 @@ for _, name in ipairs(TAB_RELAYS) do
 end
 
 local TAB_REPLIES = {
+    'sync-reply',
     'players-reply', 'moderation-reply', 'vehicles-reply', 'items-reply', 'categories-reply', 'printers-reply', 'jobs-reply', 'jobs-detail-reply', 'scheduler-reply',
     'gasstation-fuelTypes-reply',
     'baseVehicles-reply', 'baseVehicles-fuelTypes-reply',
